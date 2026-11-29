@@ -39,7 +39,7 @@ class Formulation(enum.Enum):
 
 
 def eigensolve_isotropic_media(
-    wavelength: jnp.ndarray,
+    wavelength: float | jnp.ndarray,
     in_plane_wavevector: jnp.ndarray,
     primitive_lattice_vectors: basis.LatticeVectors,
     permittivity: jnp.ndarray,
@@ -54,7 +54,8 @@ def eigensolve_isotropic_media(
     uniform. Otherwise, it is patterned.
 
     Args:
-        wavelength: The free space wavelength of the excitation.
+        wavelength: The free space wavelength of the excitation. May be a Python
+            float or a Jax array.
         in_plane_wavevector: `(kx0, ky0)`.
         primitive_lattice_vectors: The primitive vectors for the real-space lattice.
         permittivity: The permittivity array.
@@ -65,6 +66,7 @@ def eigensolve_isotropic_media(
     Returns:
         The `LayerSolveResult`.
     """
+    wavelength = jnp.asarray(wavelength)
     if permittivity.shape[-2:] == (1, 1):
         _eigensolve_fn = _eigensolve_uniform_isotropic_media
     else:
@@ -82,7 +84,7 @@ def eigensolve_isotropic_media(
 
 
 def eigensolve_anisotropic_media(
-    wavelength: jnp.ndarray,
+    wavelength: float | jnp.ndarray,
     in_plane_wavevector: jnp.ndarray,
     primitive_lattice_vectors: basis.LatticeVectors,
     permittivity_xx: jnp.ndarray,
@@ -101,7 +103,8 @@ def eigensolve_anisotropic_media(
     uniform. Otherwise, it is patterned.
 
     Args:
-        wavelength: The free space wavelength of the excitation.
+        wavelength: The free space wavelength of the excitation. May be a Python
+            float or a Jax array.
         in_plane_wavevector: `(kx0, ky0)`.
         primitive_lattice_vectors: The primitive vectors for the real-space lattice.
         permittivity_xx: The xx-component of the permittivity tensor, with
@@ -138,7 +141,7 @@ def eigensolve_anisotropic_media(
 
 
 def eigensolve_general_anisotropic_media(
-    wavelength: jnp.ndarray,
+    wavelength: float | jnp.ndarray,
     in_plane_wavevector: jnp.ndarray,
     primitive_lattice_vectors: basis.LatticeVectors,
     permittivity_xx: jnp.ndarray,
@@ -166,7 +169,8 @@ def eigensolve_general_anisotropic_media(
     uniform. Otherwise, it is patterned.
 
     Args:
-        wavelength: The free space wavelength of the excitation.
+        wavelength: The free space wavelength of the excitation. May be a Python
+            float or a Jax array.
         in_plane_wavevector: `(kx0, ky0)`.
         primitive_lattice_vectors: The primitive vectors for the real-space lattice.
         permittivity_xx: The xx-component of the permittivity tensor, with
@@ -191,6 +195,7 @@ def eigensolve_general_anisotropic_media(
     Returns:
         The `LayerSolveResult`.
     """
+    wavelength = jnp.asarray(wavelength)
     if permittivity_xx.shape[-2:] == (1, 1):
         _eigensolve_fn = _eigensolve_uniform_general_anisotropic_media
     else:

@@ -193,6 +193,41 @@ class LayerEigensolveTest(unittest.TestCase):
                 formulation=fmm.Formulation.FFT,
             )
 
+    @parameterized.parameterized.expand([((1, 1),), ((8, 8),)])
+    def test_python_float_wavelength_matches_array(self, permittivity_shape):
+        permittivity = jnp.full(permittivity_shape, 2.0)
+        kwargs = dict(
+            in_plane_wavevector=IN_PLANE_WAVEVECTOR,
+            primitive_lattice_vectors=PRIMITIVE_LATTICE_VECTORS,
+            permittivity=permittivity,
+            expansion=EXPANSION,
+            formulation=fmm.Formulation.FFT,
+        )
+        expected = fmm.eigensolve_isotropic_media(wavelength=WAVELENGTH, **kwargs)
+        result = fmm.eigensolve_isotropic_media(wavelength=float(WAVELENGTH), **kwargs)
+        onp.testing.assert_array_equal(result.wavelength, expected.wavelength)
+        onp.testing.assert_allclose(result.eigenvalues, expected.eigenvalues)
+
+    def test_python_float_wavelength_anisotropic(self):
+        permittivity = jnp.full((1, 1), 2.0)
+        zero = jnp.zeros((1, 1))
+        kwargs = dict(
+            in_plane_wavevector=IN_PLANE_WAVEVECTOR,
+            primitive_lattice_vectors=PRIMITIVE_LATTICE_VECTORS,
+            permittivity_xx=permittivity,
+            permittivity_xy=zero,
+            permittivity_yx=zero,
+            permittivity_yy=permittivity,
+            permittivity_zz=permittivity,
+            expansion=EXPANSION,
+            formulation=fmm.Formulation.FFT,
+        )
+        expected = fmm.eigensolve_anisotropic_media(wavelength=WAVELENGTH, **kwargs)
+        result = fmm.eigensolve_anisotropic_media(
+            wavelength=float(WAVELENGTH), **kwargs
+        )
+        onp.testing.assert_allclose(result.eigenvalues, expected.eigenvalues)
+
 
 class EigensolveJitTest(unittest.TestCase):
     @parameterized.parameterized.expand(
