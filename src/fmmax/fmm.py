@@ -73,7 +73,7 @@ def eigensolve_isotropic_media(
         )
 
     return _eigensolve_fn(
-        wavelength=wavelength,
+        wavelength=jnp.asarray(wavelength),
         in_plane_wavevector=in_plane_wavevector,
         primitive_lattice_vectors=primitive_lattice_vectors,
         permittivity=permittivity,

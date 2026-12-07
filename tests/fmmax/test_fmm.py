@@ -54,6 +54,19 @@ def _sort_eigs(eigvals, eigvecs):
 
 
 class LayerEigensolveTest(unittest.TestCase):
+    @parameterized.parameterized.expand([(1,), (16,)])
+    def test_float_wavelength_matches_array(self, size):
+        kwargs = dict(
+            in_plane_wavevector=IN_PLANE_WAVEVECTOR,
+            primitive_lattice_vectors=PRIMITIVE_LATTICE_VECTORS,
+            permittivity=jnp.ones((size, size)),
+            expansion=EXPANSION,
+            formulation=fmm.Formulation.FFT,
+        )
+        expected = fmm.eigensolve_isotropic_media(wavelength=WAVELENGTH, **kwargs)
+        actual = fmm.eigensolve_isotropic_media(wavelength=0.628, **kwargs)
+        onp.testing.assert_allclose(actual.eigenvalues, expected.eigenvalues)
+
     @parameterized.parameterized.expand(
         [(formulation,) for formulation in fmm.Formulation]
     )
